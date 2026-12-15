@@ -5,7 +5,6 @@ metadata:
   labels:
     app.kubernetes.io/instance: {{ .Release.Name }}
 spec:
-  progressDeadlineSeconds: 60
   replicas: {{ .Values.api.replicas }}
   selector:
     matchLabels: { app: api }
@@ -27,7 +26,7 @@ spec:
         resources:
           {{- toYaml .Values.api.resources | nindent 10 }}
         readinessProbe:
-          httpGet: { path: /api/health, port: 9000 }
+          httpGet: { path: /api/health, port: 8000 }
           periodSeconds: 5
         livenessProbe:
           httpGet: { path: /api/health, port: 8000 }
