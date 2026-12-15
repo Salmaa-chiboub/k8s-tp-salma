@@ -1,0 +1,20 @@
+api:
+  image: { repository: ensah/api, tag: "1.0" }
+  replicas: 2
+  resources:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits: { cpu: 500m, memory: 256Mi }
+
+frontend:
+  image: { repository: nginxinc/nginx-unprivileged, tag: "1.27" }
+
+postgres:
+  image: { repository: postgres, tag: "17" }
+  storage: 1Gi
+  db: appdb
+  user: appuser
+  password: apppass      # acceptable pour un TP ; en réel : secret géré à part
+
+httproute:
+  host: app.local
+  gateway: { name: eg, namespace: default }

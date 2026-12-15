@@ -1,0 +1,8 @@
+api:
+  replicas: 1
+  image:
+    repository: ghcr.io/salmaa-chiboub/ensah-api
+postgres:
+  storage: 1Gi
+httproute:
+  host: dev.local

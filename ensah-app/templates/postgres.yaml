@@ -1,0 +1,52 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  labels:
+    app.kubernetes.io/instance: {{ .Release.Name }}
+spec:
+  clusterIP: None
+  selector: { app: postgres }
+  ports: [{ port: 5432 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  labels:
+    app.kubernetes.io/instance: {{ .Release.Name }}
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels: { app: postgres }
+  template:
+    metadata:
+      labels:
+        app: postgres
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      securityContext:             # Pod 
+        runAsNonRoot: true 
+        runAsUser: 999 
+        runAsGroup: 999 
+        fsGroup: 999 
+        seccompProfile: { type: RuntimeDefault } 
+      containers:
+      - name: postgres
+        image: "{{ .Values.postgres.image.repository }}:{{ .Values.postgres.image.tag }}"
+        envFrom:
+        - secretRef: { name: db-cred }
+        env:
+        - { name: PGDATA, value: /var/lib/postgresql/data/pgdata }
+        ports: [{ containerPort: 5432 }]
+        volumeMounts:
+        - { name: data, mountPath: /var/lib/postgresql/data }
+        securityContext:           # conteneur 
+          allowPrivilegeEscalation: false 
+          capabilities: { drop: ["ALL"] } 
+  volumeClaimTemplates:
+  - metadata: { name: data }
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      resources: { requests: { storage: {{ .Values.postgres.storage }} } }
