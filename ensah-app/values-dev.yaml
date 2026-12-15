@@ -2,7 +2,7 @@ api:
   replicas: 1
   image:
     repository: ghcr.io/salmaa-chiboub/ensah-api
-    tag: d4e3dfacd214de7519e9a38afb47d32ef282a818
+    tag: c19370d6d96c26ce1bd3f45d51bc681064089b92
 postgres:
   storage: 1Gi
 httproute:
